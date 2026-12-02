@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tongue Master — помоги нейросети</title>
+<style>
+  :root{--navy:#1f2a44;--pink:#ce217b;--cream:#fbf6ec;--gold:#f0b83a;--teal:#34a08c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--cream);color:var(--navy);min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+  h1{color:var(--pink);font-size:26px;margin:8px 0 6px;letter-spacing:-.3px}
+  h2{font-size:18px;margin:18px 0 6px}
+  p{line-height:1.5;margin:6px 0}
+  .card{background:#fff;border:3px solid var(--navy);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 5px 0 var(--navy)}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;color:#fff;background:var(--pink);box-shadow:0 5px 0 var(--navy);margin:10px 0;cursor:pointer}
+  .btn.gold{background:var(--gold);color:var(--navy)}
+  .btn.white{background:#fff;color:var(--navy);border:3px solid var(--navy)}
+  .btn:disabled{opacity:.5;box-shadow:none}
+  label.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}
+  input[type=text]{width:100%;font-size:18px;padding:12px;border:3px solid var(--navy);border-radius:12px;margin-top:6px}
+  .stage{position:relative;width:100%;aspect-ratio:3/4;background:#111;border-radius:18px;overflow:hidden;border:3px solid var(--navy)}
+  video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  canvas.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .crop{position:absolute;right:10px;bottom:10px;width:96px;height:96px;border:3px solid var(--gold);border-radius:12px;background:#000;object-fit:cover}
+  .prompt{position:absolute;left:0;right:0;top:0;padding:14px;background:linear-gradient(rgba(31,42,68,.9),rgba(31,42,68,0));color:#fff;font-weight:800;font-size:20px;text-align:center;text-shadow:0 2px 0 #000}
+  .bar{position:absolute;left:12px;right:12px;bottom:118px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--gold)}
+  .stat{position:absolute;left:12px;bottom:12px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 0 #000}
+  .hint{font-size:13px;color:#667;line-height:1.4}
+  .ok{color:var(--teal);font-weight:800}
+  .err{color:var(--pink);font-weight:800}
+  .hide{display:none}
+  .lang{float:right;font-size:14px;font-weight:700}
+  .lang a{color:var(--pink);margin-left:8px;text-decoration:none}
+  .big{font-size:40px;text-align:center;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lang"><a href="#" data-l="ru">RU</a><a href="#" data-l="en">EN</a></div>
+  <h1>Tongue Master</h1>
+
+  <!-- intro -->
+  <div id="intro">
+    <p data-t="intro1"><b>Помоги нейросети научиться видеть язык.</b> Это займёт полторы минуты: камера будет снимать только область рта, подсказки скажут, что делать.</p>
+    <div class="card">
+      <h2 data-t="what">Что произойдёт</h2>
+      <p data-t="what1">• Включится фронтальная камера. Сохраняются только маленькие картинки области рта (160×160), без лица целиком.</p>
+      <p data-t="what2">• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д.</p>
+      <p data-t="what3">• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив Ивану. Сам сайт ничего никуда не отправляет.</p>
+      <p data-t="what4">• Картинки используются только для обучения распознавания языка в игре и нигде не публикуются.</p>
+    </div>
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="consent"> <span data-t="consent">Я старше 18 лет и согласен, что картинки области моего рта будут использованы для обучения нейросети Tongue Master.</span></label>
+      <p style="margin-top:12px"><span data-t="code">Как тебя подписать (имя или код, необязательно)</span><input type="text" id="code" placeholder="например, Dato" maxlength="24"></p>
+    </div>
+    <p class="hint" data-t="tips">Лучше всего: лицо освещено спереди (окно или лампа), телефон на вытянутой руке на уровне лица, вертикально.</p>
+    <button class="btn" id="startBtn" disabled data-t="start">НАЧАТЬ</button>
+    <p class="hint" id="support"></p>
+  </div>
+
+  <!-- session -->
+  <div id="session" class="hide">
+    <div class="stage">
+      <video id="v" autoplay playsinline muted></video>
+      <canvas id="ov" class="ov"></canvas>
+      <canvas id="crop" class="crop" width="160" height="160"></canvas>
+      <div class="prompt" id="prompt">…</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="stat" id="stat"></div>
+    </div>
+    <p class="hint" id="faceHint" data-t="faceHint">Держи лицо в кадре, рот — в центре. Когда задание сменится, просто делай то, что написано.</p>
+    <button class="btn white" id="stopBtn" data-t="stop">Закончить раньше</button>
+  </div>
+
+  <!-- done -->
+  <div id="done" class="hide">
+    <div class="big">🌷</div>
+    <h2 style="text-align:center" data-t="thanks">Спасибо! Осталось отправить</h2>
+    <p style="text-align:center" id="summary"></p>
+    <button class="btn" id="shareBtn" data-t="share">ОТПРАВИТЬ ИВАНУ</button>
+    <button class="btn gold" id="dlBtn" data-t="download">Скачать архив</button>
+    <button class="btn white" id="againBtn" data-t="again">Записать ещё раз (другой свет)</button>
+    <p class="hint" data-t="doneHint">Если «Отправить» не предлагает мессенджеры — нажми «Скачать архив» и перешли файл из «Файлов» любым удобным способом.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const T = {
+ ru:{intro1:"<b>Помоги нейросети научиться видеть язык.</b> Это займёт полторы минуты: камера будет снимать только область рта, подсказки скажут, что делать.",
+  what:"Что произойдёт",
+  what1:"• Включится фронтальная камера. Сохраняются только маленькие картинки области рта (160×160), без лица целиком.",
+  what2:"• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д.",
+  what3:"• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив Ивану. Сам сайт ничего никуда не отправляет.",
+  what4:"• Картинки используются только для обучения распознавания языка в игре и нигде не публикуются.",
+  consent:"Я старше 18 лет и согласен, что картинки области моего рта будут использованы для обучения нейросети Tongue Master.",
+  code:"Как тебя подписать (имя или код, необязательно)", tips:"Лучше всего: лицо освещено спереди (окно или лампа), телефон на вытянутой руке на уровне лица, вертикально.",
+  start:"НАЧАТЬ", faceHint:"Держи лицо в кадре, рот — в центре. Когда задание сменится, просто делай то, что написано.", stop:"Закончить раньше",
+  thanks:"Спасибо! Осталось отправить", share:"ОТПРАВИТЬ ИВАНУ", download:"Скачать архив", again:"Записать ещё раз (другой свет)",
+  doneHint:"Если «Отправить» не предлагает мессенджеры — нажми «Скачать архив» и перешли файл из «Файлов» любым удобным способом.",
+  loading:"Загружаю распознавание лица…", noface:"Не вижу лицо — подойди ближе к свету", frames:"кадров", summary:"{n} кадров, {s} с · {kb} КБ",
+  camErr:"Камера недоступна. Открой ссылку в Safari (iPhone) или Chrome (Android) и разреши камеру.",
+  prompts:["Рот закрыт, расслабься","Высуни язык и держи по центру","Кончиком языка — влево и вправо","Кончиком — вверх и вниз","Круг языком по часовой","Круг против часовой","Язык широкий и плоский, как для мороженого","Язык узкий, острый кончик","Нарисуй языком восьмёрку","Язык вверх к носу, вниз к подбородку","Двигай как хочешь, быстро","Улыбнись с закрытым ртом","Ещё раз: высуни и води медленно"]},
+ en:{intro1:"<b>Help the neural network learn to see the tongue.</b> It takes a minute and a half: the camera records only the mouth area, and prompts tell you what to do.",
+  what:"What happens",
+  what1:"• The front camera turns on. Only small pictures of the mouth area (160×160) are saved, never the whole face.",
+  what2:"• Prompts appear on screen: stick your tongue out, move it left and right, in circles, etc.",
+  what3:"• At the end there's a “Send” button — pick Telegram or WhatsApp and send the archive to Ivan. The site itself sends nothing anywhere.",
+  what4:"• The pictures are used only to train tongue recognition in the game and are never published.",
+  consent:"I am over 18 and agree that pictures of my mouth area will be used to train the Tongue Master neural network.",
+  code:"How to label you (name or code, optional)", tips:"Best: face lit from the front (a window or a lamp), phone at arm's length at face level, portrait.",
+  start:"START", faceHint:"Keep your face in frame, mouth in the center. When the prompt changes, just do what it says.", stop:"Finish early",
+  thanks:"Thank you! One last step — send it", share:"SEND TO IVAN", download:"Download archive", again:"Record again (different light)",
+  doneHint:"If “Send” doesn't offer messengers — tap “Download archive” and forward the file from Files any way you like.",
+  loading:"Loading face detection…", noface:"Can't see a face — move closer to the light", frames:"frames", summary:"{n} frames, {s} s · {kb} KB",
+  camErr:"Camera unavailable. Open the link in Safari (iPhone) or Chrome (Android) and allow the camera.",
+  prompts:["Mouth closed, relax","Stick your tongue out, hold it in the center","Tip of the tongue — left and right","Tip — up and down","Circle clockwise","Circle counter-clockwise","Tongue wide and flat, like for ice cream","Tongue narrow, pointed tip","Draw a figure eight","Tongue up to the nose, down to the chin","Move it however you like, fast","Smile with the mouth closed","Once more: stick it out and move slowly"]}
+};
+let lang = (navigator.language||'en').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+const $ = id => document.getElementById(id);
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const k = el.dataset.t; if (T[lang][k]) el.innerHTML = T[lang][k]; });
+  $('code').placeholder = lang==='ru' ? 'например, Dato' : 'e.g. Dato';
+}
+document.querySelectorAll('.lang a').forEach(a => a.onclick = e => { e.preventDefault(); lang = a.dataset.l; applyLang(); });
+applyLang();
+$('consent').onchange = () => $('startBtn').disabled = !$('consent').checked;
+
+const PROMPT_SEC = 7;
+let landmarker, stream, raf, rec = null, zipBlob = null;
+const v = $('v'), ov = $('ov'), oc = ov.getContext('2d'), crop = $('crop'), cc = crop.getContext('2d');
+const MOUTH_L = 61, MOUTH_R = 291, UP_IN = 13, LO_IN = 14;
+
+async function initVision(){
+  if (landmarker) return;
+  $('support').textContent = T[lang].loading;
+  const fs = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  landmarker = await FaceLandmarker.createFromOptions(fs, {
+    baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" },
+    runningMode: "VIDEO", numFaces: 1 });
+  $('support').textContent = '';
+}
+async function start(){
+  $('startBtn').disabled = true;
+  try {
+    await initVision();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    v.srcObject = stream; await v.play();
+  } catch (e) { $('support').innerHTML = '<span class="err">' + T[lang].camErr + '</span>'; $('startBtn').disabled = false; return; }
+  $('intro').classList.add('hide'); $('session').classList.remove('hide'); $('done').classList.add('hide');
+  rec = { t0: performance.now(), frames: [], blobs: [], last: 0, lastShot: 0, promptI: -1, code: $('code').value.trim(), lang, ua: navigator.userAgent };
+  loop();
+}
+function stop(){
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  finish();
+}
+function loop(){
+  raf = requestAnimationFrame(loop);
+  if (!rec || v.readyState < 2) return;
+  const now = performance.now(), t = (now - rec.t0) / 1000;
+  const prompts = T[rec.lang].prompts, total = prompts.length * PROMPT_SEC;
+  const pi = Math.min(prompts.length - 1, Math.floor(t / PROMPT_SEC));
+  if (pi !== rec.promptI) { rec.promptI = pi; $('prompt').textContent = prompts[pi]; if (navigator.vibrate) navigator.vibrate(30); }
+  $('bar').style.width = Math.min(100, t / total * 100) + '%';
+  if (t >= total) { stop(); return; }
+  if (now - rec.last < 50) return;   // ~20 fps detection
+  rec.last = now;
+  const res = landmarker.detectForVideo(v, now);
+  ov.width = v.videoWidth; ov.height = v.videoHeight; oc.clearRect(0, 0, ov.width, ov.height);
+  const lm = res.faceLandmarks && res.faceLandmarks[0];
+  if (!lm) { $('faceHint').innerHTML = '<span class="err">' + T[rec.lang].noface + '</span>'; return; }
+  $('faceHint').textContent = T[rec.lang].faceHint;
+  const W = v.videoWidth, H = v.videoHeight;
+  const mx = (lm[MOUTH_L].x + lm[MOUTH_R].x) / 2 * W, my = (lm[UP_IN].y + lm[LO_IN].y) / 2 * H;
+  const mw = Math.abs(lm[MOUTH_R].x - lm[MOUTH_L].x) * W * 2.6;
+  // guide box (mirrored overlay like the video)
+  oc.save(); oc.translate(W, 0); oc.scale(-1, 1);
+  oc.strokeStyle = '#f0b83a'; oc.lineWidth = 4; oc.strokeRect(mx - mw / 2, my - mw * 0.45, mw, mw); oc.restore();
+  if (now - rec.lastShot >= 200 && rec.blobs.length < 600) {   // 5 fps crops
+    rec.lastShot = now;
+    cc.drawImage(v, mx - mw / 2, my - mw * 0.45, mw, mw, 0, 0, 160, 160);
+    const idx = rec.blobs.length;
+    const meta = { i: idx, t: Math.round(t * 1000), prompt: pi, box: [Math.round(mx - mw / 2), Math.round(my - mw * 0.45), Math.round(mw)], src: [W, H],
+      mouth: [MOUTH_L, MOUTH_R, UP_IN, LO_IN].map(k => [Math.round(lm[k].x * W), Math.round(lm[k].y * H)]) };
+    rec.frames.push(meta);
+    crop.toBlob(b => { rec.blobs[idx] = b; }, 'image/jpeg', 0.9);
+  }
+  $('stat').textContent = rec.blobs.length + ' ' + T[rec.lang].frames + ' · ' + Math.round(t) + ' s';
+}
+async function finish(){
+  const r = rec; rec = null;
+  $('session').classList.add('hide'); $('done').classList.remove('hide');
+  const zip = new JSZip();
+  const name = (r.code || 'p').replace(/[^\w\-]+/g, '_');
+  const folder = zip.folder(`${name}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}`);
+  let kb = 0;
+  r.frames.forEach((m, i) => { const b = r.blobs[i]; if (b) { folder.file(`f${String(i).padStart(5, '0')}.jpg`, b); kb += b.size / 1024; } });
+  folder.file('frames.jsonl', r.frames.map(m => JSON.stringify(m)).join('\n'));
+  folder.file('session.json', JSON.stringify({ code: r.code, lang: r.lang, ua: r.ua, prompts: T[r.lang].prompts, promptSec: PROMPT_SEC, crop: 160, fps: 5, date: new Date().toISOString() }));
+  zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+  const s = Math.round((r.frames.at(-1)?.t || 0) / 1000);
+  $('summary').textContent = T[r.lang].summary.replace('{n}', r.frames.length).replace('{s}', s).replace('{kb}', Math.round(kb));
+  window._zipName = `tm-dataset-${name}.zip`;
+}
+$('startBtn').onclick = start;
+$('stopBtn').onclick = stop;
+$('againBtn').onclick = () => { $('done').classList.add('hide'); $('intro').classList.remove('hide'); $('startBtn').disabled = false; };
+$('dlBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(zipBlob); a.download = window._zipName; a.click(); };
+$('shareBtn').onclick = async () => {
+  const file = new File([zipBlob], window._zipName, { type: 'application/zip' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Tongue Master dataset' }); return; } catch (e) {}
+  }
+  $('dlBtn').click();
+};
+</script>
+</body>
+</html>
