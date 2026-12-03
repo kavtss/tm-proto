@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tongue Master — разметка</title>
+<style>
+ body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:#fbf6ec;color:#1f2a44}
+ .wrap{max-width:760px;margin:0 auto;padding:16px}
+ h1{color:#ce217b;font-size:22px;margin:4px 0 10px}
+ .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+ canvas{border:3px solid #1f2a44;border-radius:14px;cursor:crosshair;touch-action:none;background:#000}
+ .side{flex:1;min-width:240px}
+ .btn{border:0;border-radius:12px;padding:12px 14px;font-weight:800;font-size:15px;margin:4px 4px 4px 0;cursor:pointer;box-shadow:0 4px 0 #1f2a44;background:#fff;color:#1f2a44;border:2px solid #1f2a44}
+ .btn.pink{background:#ce217b;color:#fff}.btn.gold{background:#f0b83a}
+ .hint{font-size:13px;color:#667;line-height:1.5}
+ .big{font-size:18px;font-weight:800}
+ .bar{height:8px;background:#ddd;border-radius:4px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#ce217b;width:0}
+ .tag{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:800;font-size:13px}
+ .yes{background:#e5f4e4;color:#1a6}.no{background:#fbebeb;color:#c33}.none{background:#eee;color:#666}
+ input[type=file]{font-size:14px}
+</style></head><body><div class="wrap">
+<h1>Разметка кончика языка</h1>
+<p class="hint">1) Выбери архив <b>tm-dataset-*.zip</b>. 2) На каждом кадре <b>кликни по кончику языка</b> (самая дальняя от корня точка). Если языка не видно — <b>N</b> или кнопка «Нет языка». Если кончик скрыт за губой — тоже «Нет языка». 3) В конце — «Скачать разметку». Клавиши: ←/→ — кадры, N — нет языка, Space — принять подсказку (жёлтая точка), Z — отменить.</p>
+<input type="file" id="file" accept=".zip"> <input type="file" id="pre" accept=".json" title="подсказки (необязательно)">
+<div class="bar"><i id="bar"></i></div>
+<div class="row">
+ <canvas id="cv" width="480" height="480"></canvas>
+ <div class="side">
+  <div class="big" id="title">—</div>
+  <div id="prompt" class="hint"></div>
+  <p><span id="state" class="tag none">не размечен</span> <span id="count" class="hint"></span></p>
+  <button class="btn" id="prev">← назад</button><button class="btn" id="next">вперёд →</button><br>
+  <button class="btn gold" id="none">Нет языка (N)</button><button class="btn" id="accept">Принять подсказку (Space)</button><button class="btn" id="undo">Отменить (Z)</button><br>
+  <button class="btn pink" id="save">Скачать разметку</button>
+  <p class="hint">Жёлтый круг — подсказка модели (если загружен json). Зелёная точка — твоя метка. Разметка хранится в памяти страницы, не закрывай вкладку до скачивания; промежуточно можно скачивать сколько угодно раз.</p>
+ </div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id); const cv=$('cv'), cx=cv.getContext('2d');
+let frames=[], imgs={}, labels={}, hints={}, idx=0, session='', prompts=[];
+$('file').onchange=async e=>{
+  const z=await JSZip.loadAsync(e.target.files[0]); const names=Object.keys(z.files);
+  const fj=names.find(n=>n.endsWith('frames.jsonl')); const base=fj.slice(0,-'frames.jsonl'.length); session=base.replace(/\/$/,'').split('/').pop();
+  try{ prompts=JSON.parse(await z.file(base+'session.json').async('string')).prompts||[]; }catch(_){}
+  const seen=new Set(); frames=[];
+  for(const l of (await z.file(fj).async('string')).split('\n')){ if(!l.trim()) continue; const m=JSON.parse(l); if(seen.has(m.i)) continue; seen.add(m.i); if(z.file(base+'f'+String(m.i).padStart(5,'0')+'.jpg')) frames.push(m); }
+  for(const m of frames){ const b=await z.file(base+'f'+String(m.i).padStart(5,'0')+'.jpg').async('blob'); imgs[m.i]=await createImageBitmap(b); }
+  const saved=localStorage.getItem('tm-labels-'+session); if(saved){ labels=JSON.parse(saved); }
+  idx=0; show();
+};
+$('pre').onchange=async e=>{ const d=JSON.parse(await e.target.files[0].text()); for(const f of d.frames||[]){ if(f.session===session||!f.session) hints[f.i]={tip:f.tip,vis:f.vis}; } show(); };
+function show(){
+  if(!frames.length) return; const m=frames[idx]; const im=imgs[m.i]; cx.drawImage(im,0,0,480,480);
+  const h=hints[m.i]; if(h&&h.tip){ cx.strokeStyle='#ff0'; cx.lineWidth=3; cx.beginPath(); cx.arc(h.tip[0]*3,h.tip[1]*3,14,0,7); cx.stroke(); }
+  const l=labels[m.i]; if(l&&l.tip){ cx.fillStyle='#2c2'; cx.beginPath(); cx.arc(l.tip[0]*3,l.tip[1]*3,7,0,7); cx.fill(); cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); }
+  $('title').textContent=`Кадр ${idx+1} / ${frames.length}  (i=${m.i})`; $('prompt').textContent='Задание: '+(prompts[m.prompt]||m.prompt);
+  const st=$('state'); if(!l){st.className='tag none';st.textContent='не размечен';} else if(l.tip){st.className='tag yes';st.textContent='кончик: '+l.tip.map(v=>v.toFixed(0)).join(', ');} else {st.className='tag no';st.textContent='нет языка';}
+  const done=Object.keys(labels).length; $('count').textContent=`размечено ${done} из ${frames.length}`; $('bar').style.width=(100*done/frames.length)+'%';
+}
+function set(v){ const m=frames[idx]; labels[m.i]=v; localStorage.setItem('tm-labels-'+session,JSON.stringify(labels)); if(idx<frames.length-1) idx++; show(); }
+cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*160, y=(e.clientY-r.top)/r.height*160; set({tip:[+x.toFixed(1),+y.toFixed(1)]}); });
+$('none').onclick=()=>set({tip:null}); $('accept').onclick=()=>{const h=hints[frames[idx].i]; set({tip:h&&h.tip?h.tip:null});};
+$('undo').onclick=()=>{ delete labels[frames[idx].i]; localStorage.setItem('tm-labels-'+session,JSON.stringify(labels)); show(); };
+$('prev').onclick=()=>{ if(idx>0) idx--; show(); }; $('next').onclick=()=>{ if(idx<frames.length-1) idx++; show(); };
+document.addEventListener('keydown',e=>{ if(!frames.length) return; if(e.key==='ArrowLeft') $('prev').click(); else if(e.key==='ArrowRight') $('next').click(); else if(e.key.toLowerCase()==='n'||e.key==='т') $('none').click(); else if(e.key===' '){e.preventDefault(); $('accept').click();} else if(e.key.toLowerCase()==='z'||e.key==='я') $('undo').click(); });
+$('save').onclick=()=>{ const out={session, labels}; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})); a.download=`labels-${session}.json`; a.click(); };
+</script></body></html>
