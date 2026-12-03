@@ -25,6 +25,7 @@
   canvas.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .crop{position:absolute;right:10px;bottom:10px;width:96px;height:96px;border:3px solid var(--gold);border-radius:12px;background:#000;object-fit:cover}
   .prompt{position:absolute;left:0;right:0;top:0;padding:14px;background:linear-gradient(rgba(31,42,68,.9),rgba(31,42,68,0));color:#fff;font-weight:800;font-size:20px;text-align:center;text-shadow:0 2px 0 #000}
+  .cue{position:absolute;left:0;right:0;top:78px;text-align:center;color:#f0b83a;font-weight:900;font-size:26px;text-shadow:0 2px 0 #000}
   .bar{position:absolute;left:12px;right:12px;bottom:118px;height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--gold)}
   .stat{position:absolute;left:12px;bottom:12px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 0 #000}
@@ -68,6 +69,7 @@
       <canvas id="ov" class="ov"></canvas>
       <canvas id="crop" class="crop" width="160" height="160"></canvas>
       <div class="prompt" id="prompt">…</div>
+      <div class="cue" id="cue"></div>
       <div class="bar"><i id="bar"></i></div>
       <div class="stat" id="stat"></div>
     </div>
@@ -95,7 +97,7 @@ const T = {
  ru:{intro1:"<b>Помоги нейросети научиться видеть язык.</b> Это займёт полторы минуты: камера будет снимать только область рта, подсказки скажут, что делать.",
   what:"Что произойдёт",
   what1:"• Включится фронтальная камера. Сохраняются только маленькие картинки области рта (160×160), без лица целиком.",
-  what2:"• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д.",
+  what2:"• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д. Главное — язык почти всё время наружу, как можно дальше.",
   what3:"• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив Ивану. Сам сайт ничего никуда не отправляет.",
   what4:"• Картинки используются только для обучения распознавания языка в игре и нигде не публикуются.",
   consent:"Я старше 18 лет и согласен, что картинки области моего рта будут использованы для обучения нейросети Tongue Master.",
@@ -109,7 +111,7 @@ const T = {
  en:{intro1:"<b>Help the neural network learn to see the tongue.</b> It takes a minute and a half: the camera records only the mouth area, and prompts tell you what to do.",
   what:"What happens",
   what1:"• The front camera turns on. Only small pictures of the mouth area (160×160) are saved, never the whole face.",
-  what2:"• Prompts appear on screen: stick your tongue out, move it left and right, in circles, etc.",
+  what2:"• Prompts appear on screen: stick your tongue out, move it left and right, in circles, etc. The main thing: keep the tongue out almost the whole time, as far as you can.",
   what3:"• At the end there's a “Send” button — pick Telegram or WhatsApp and send the archive to Ivan. The site itself sends nothing anywhere.",
   what4:"• The pictures are used only to train tongue recognition in the game and are never published.",
   consent:"I am over 18 and agree that pictures of my mouth area will be used to train the Tongue Master neural network.",
@@ -168,7 +170,7 @@ function loop(){
   const now = performance.now(), t = (now - rec.t0) / 1000;
   const prompts = T[rec.lang].prompts, total = prompts.length * PROMPT_SEC;
   const pi = Math.min(prompts.length - 1, Math.floor(t / PROMPT_SEC));
-  if (pi !== rec.promptI) { rec.promptI = pi; $('prompt').textContent = prompts[pi]; if (navigator.vibrate) navigator.vibrate(30); }
+  if (pi !== rec.promptI) { rec.promptI = pi; $('prompt').textContent = prompts[pi]; $('cue').textContent = (pi === 0 || pi === 11) ? (rec.lang === 'ru' ? '😶 рот закрыт' : '😶 mouth closed') : (rec.lang === 'ru' ? '👅 ЯЗЫК НАРУЖУ!' : '👅 TONGUE OUT!'); if (navigator.vibrate) navigator.vibrate(30); }
   $('bar').style.width = Math.min(100, t / total * 100) + '%';
   if (t >= total) { stop(); return; }
   if (now - rec.last < 50) return;   // ~20 fps detection
@@ -184,16 +186,16 @@ function loop(){
   // guide box (mirrored overlay like the video)
   oc.save(); oc.translate(W, 0); oc.scale(-1, 1);
   oc.strokeStyle = '#f0b83a'; oc.lineWidth = 4; oc.strokeRect(mx - mw / 2, my - mw * 0.45, mw, mw); oc.restore();
-  if (now - rec.lastShot >= 200 && rec.blobs.length < 600) {   // 5 fps crops
+  if (now - rec.lastShot >= 200 && rec.frames.length < 600) {   // 5 fps crops
     rec.lastShot = now;
     cc.drawImage(v, mx - mw / 2, my - mw * 0.45, mw, mw, 0, 0, 160, 160);
-    const idx = rec.blobs.length;
+    const idx = rec.frames.length;
     const meta = { i: idx, t: Math.round(t * 1000), prompt: pi, box: [Math.round(mx - mw / 2), Math.round(my - mw * 0.45), Math.round(mw)], src: [W, H],
       mouth: [MOUTH_L, MOUTH_R, UP_IN, LO_IN].map(k => [Math.round(lm[k].x * W), Math.round(lm[k].y * H)]) };
     rec.frames.push(meta);
     crop.toBlob(b => { rec.blobs[idx] = b; }, 'image/jpeg', 0.9);
   }
-  $('stat').textContent = rec.blobs.length + ' ' + T[rec.lang].frames + ' · ' + Math.round(t) + ' s';
+  $('stat').textContent = rec.frames.length + ' ' + T[rec.lang].frames + ' · ' + Math.round(t) + ' s';
 }
 async function finish(){
   const r = rec; rec = null;
