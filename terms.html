@@ -1,6 +1,32 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Условия использования — Tongue Master</title>
-<style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.55;color:#1f2a44;background:#fbf6ec}h1{color:#ce217b}h2{margin-top:28px}a{color:#ce217b}small{color:#667}</style></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Use — Tongue Master</title>
+<style>body{font-family:-apple-system,Helvetica,Arial,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.55;color:#1f2a44;background:#fbf6ec}h1{color:#ce217b}h2{margin-top:28px}a{color:#ce217b}small{color:#667}
+.sw{float:right;margin-top:6px}.sw a{display:inline-block;padding:4px 10px;border:1px solid #ce217b;border-radius:14px;text-decoration:none;margin-left:4px}.sw a.on{background:#ce217b;color:#fff}
+[lang=ru].hide,[lang=en].hide{display:none}</style></head><body>
+<div class="sw"><a href="#en" id="b-en">EN</a><a href="#ru" id="b-ru">RU</a></div>
+
+<section lang="en" id="s-en">
+<h1>Terms of Use</h1><small>Tongue Master · effective December 1, 2026</small>
+
+<p>By installing and using Tongue Master (the "app") you agree to these terms. If you do not agree, do not use the app.</p>
+<h2>1. Age</h2>
+<p>The app is intended for adults only (18+ or the age of majority in your country). By confirming your age at first launch you represent that you meet this requirement.</p>
+<h2>2. Purpose</h2>
+<p>Tongue Master is an entertainment game for training tongue mobility using the camera. The tips in the "Knowledge Library" are for entertainment and general education only, are not medical advice and do not replace consultation with a professional. Stop exercising if you feel discomfort.</p>
+<h2>3. License</h2>
+<p>You are granted a personal, non-exclusive, non-transferable license to use the app on Apple devices you own, subject to the App Store terms. Copying, modifying or decompiling the app, or using its content (characters, illustrations, texts) outside the app without permission, is prohibited.</p>
+<h2>4. Purchases</h2>
+<p>The "PRO forever" purchase and coin packs are processed by the App Store and are subject to Apple's terms. Refunds are handled by Apple under its rules. Coins are an in-game currency with no monetary value and cannot be exchanged or refunded. The gift certificate is a game element with no legal or monetary effect.</p>
+<h2>5. Data</h2>
+<p>The app works without an account and does not transmit personal data. See the <a href="privacy.html">Privacy Policy</a> for details.</p>
+<h2>6. Limitation of liability</h2>
+<p>The app is provided "as is". The developer does not guarantee uninterrupted operation or accurate tongue recognition on every device and in every lighting condition, and is not liable for indirect damages related to the use of the app, to the extent permitted by law.</p>
+<h2>7. Changes</h2>
+<p>These terms may be updated; the current version is published on this page. Continued use after an update constitutes acceptance of the new version.</p>
+<hr><p><small>Contact: <a href="mailto:ivan92kav@gmail.com">ivan92kav@gmail.com</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a></small></p>
+</section>
+
+<section lang="ru" id="s-ru" class="hide">
 <h1>Условия использования</h1><small>Tongue Master · действует с 1 декабря 2026</small>
 
 <p>Устанавливая и используя Tongue Master («приложение»), вы соглашаетесь с этими условиями. Если вы не согласны, не используйте приложение.</p>
@@ -18,4 +44,16 @@
 <p>Приложение предоставляется «как есть». Разработчик не гарантирует бесперебойную работу или точность распознавания языка на любом устройстве и освещении и не несёт ответственности за косвенные убытки, связанные с использованием приложения, в пределах, допустимых законом.</p>
 <h2>7. Изменения</h2>
 <p>Условия могут обновляться; актуальная версия публикуется на этой странице. Продолжение использования после обновления означает согласие с новой редакцией.</p>
-<hr><p><small>Вопросы: <a href="mailto:ivan92kav@gmail.com">ivan92kav@gmail.com</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></small></p></body></html>
+<hr><p><small>Вопросы: <a href="mailto:ivan92kav@gmail.com">ivan92kav@gmail.com</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></small></p>
+</section>
+
+<script>
+(function(){
+  function set(l){ document.getElementById('s-en').classList.toggle('hide', l!=='en'); document.getElementById('s-ru').classList.toggle('hide', l!=='ru');
+    document.getElementById('b-en').classList.toggle('on', l==='en'); document.getElementById('b-ru').classList.toggle('on', l==='ru'); document.documentElement.lang=l; try{localStorage.setItem('tm-lang',l)}catch(e){} }
+  var h=location.hash.replace('#',''), s=null; try{s=localStorage.getItem('tm-lang')}catch(e){}
+  set(h==='ru'||h==='en' ? h : (s || ((navigator.language||'').slice(0,2)==='ru' ? 'ru' : 'en')));
+  document.getElementById('b-en').onclick=function(e){e.preventDefault();set('en')}; document.getElementById('b-ru').onclick=function(e){e.preventDefault();set('ru')};
+})();
+</script>
+</body></html>
