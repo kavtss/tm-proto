@@ -49,8 +49,8 @@
     <div class="card">
       <h2 data-t="what">Что произойдёт</h2>
       <p data-t="what1">• Включится фронтальная камера. Сохраняются только маленькие картинки области рта (160×160), без лица целиком.</p>
-      <p data-t="what2">• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д.</p>
-      <p data-t="what3">• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив Ивану. Сам сайт ничего никуда не отправляет.</p>
+      <p data-t="what2">• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д. <b>Веди кончик языка за розовой точкой.</b></p>
+      <p data-t="what3">• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив тому, кто дал тебе ссылку. Сам сайт ничего никуда не отправляет.</p>
       <p data-t="what4">• Картинки используются только для обучения распознавания языка в игре и нигде не публикуются.</p>
     </div>
     <div class="card">
@@ -82,7 +82,7 @@
     <div class="big">🌷</div>
     <h2 style="text-align:center" data-t="thanks">Спасибо! Осталось отправить</h2>
     <p style="text-align:center" id="summary"></p>
-    <button class="btn" id="shareBtn" data-t="share">ОТПРАВИТЬ ИВАНУ</button>
+    <button class="btn" id="shareBtn" data-t="share">ОТПРАВИТЬ</button>
     <button class="btn gold" id="dlBtn" data-t="download">Скачать архив</button>
     <button class="btn white" id="againBtn" data-t="again">Записать ещё раз (другой свет)</button>
     <p class="hint" data-t="doneHint">Если «Отправить» не предлагает мессенджеры — нажми «Скачать архив» и перешли файл из «Файлов» любым удобным способом.</p>
@@ -97,13 +97,13 @@ const T = {
  ru:{intro1:"<b>Помоги нейросети научиться видеть язык.</b> Это займёт полторы минуты: камера будет снимать только область рта, подсказки скажут, что делать.",
   what:"Что произойдёт",
   what1:"• Включится фронтальная камера. Сохраняются только маленькие картинки области рта (160×160), без лица целиком.",
-  what2:"• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д. Главное — язык почти всё время наружу, как можно дальше.",
-  what3:"• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив Ивану. Сам сайт ничего никуда не отправляет.",
+  what2:"• На экране будут задания: высунуть язык, подвигать влево-вправо, по кругу и т.д. <b>Веди кончик языка за розовой точкой</b> — она показывает, куда и как быстро двигаться. Главное — язык почти всё время наружу.",
+  what3:"• В конце появится кнопка «Отправить» — выбери Telegram или WhatsApp и отправь архив тому, кто дал тебе ссылку. Сам сайт ничего никуда не отправляет.",
   what4:"• Картинки используются только для обучения распознавания языка в игре и нигде не публикуются.",
   consent:"Я старше 18 лет и согласен, что картинки области моего рта будут использованы для обучения нейросети Tongue Master.",
   code:"Как тебя подписать (имя или код, необязательно)", tips:"Лучше всего: лицо освещено спереди (окно или лампа), телефон на вытянутой руке на уровне лица, вертикально.",
   start:"НАЧАТЬ", faceHint:"Держи лицо в кадре, рот — в центре. Когда задание сменится, просто делай то, что написано.", stop:"Закончить раньше",
-  thanks:"Спасибо! Осталось отправить", share:"ОТПРАВИТЬ ИВАНУ", download:"Скачать архив", again:"Записать ещё раз (другой свет)",
+  thanks:"Спасибо! Осталось отправить", share:"ОТПРАВИТЬ", download:"Скачать архив", again:"Записать ещё раз (другой свет)",
   doneHint:"Если «Отправить» не предлагает мессенджеры — нажми «Скачать архив» и перешли файл из «Файлов» любым удобным способом.",
   loading:"Загружаю распознавание лица…", noface:"Не вижу лицо — подойди ближе к свету", frames:"кадров", summary:"{n} кадров, {s} с · {kb} КБ",
   camErr:"Камера недоступна. Открой ссылку в Safari (iPhone) или Chrome (Android) и разреши камеру.",
@@ -111,13 +111,13 @@ const T = {
  en:{intro1:"<b>Help the neural network learn to see the tongue.</b> It takes a minute and a half: the camera records only the mouth area, and prompts tell you what to do.",
   what:"What happens",
   what1:"• The front camera turns on. Only small pictures of the mouth area (160×160) are saved, never the whole face.",
-  what2:"• Prompts appear on screen: stick your tongue out, move it left and right, in circles, etc. The main thing: keep the tongue out almost the whole time, as far as you can.",
-  what3:"• At the end there's a “Send” button — pick Telegram or WhatsApp and send the archive to Ivan. The site itself sends nothing anywhere.",
+  what2:"• Prompts appear on screen: stick your tongue out, move it left and right, in circles, etc. <b>Follow the pink dot with the tip of your tongue</b> — it shows where and how fast to move. Keep the tongue out almost the whole time.",
+  what3:"• At the end there's a “Send” button — pick Telegram or WhatsApp and send the archive to whoever gave you the link. The site itself sends nothing anywhere.",
   what4:"• The pictures are used only to train tongue recognition in the game and are never published.",
   consent:"I am over 18 and agree that pictures of my mouth area will be used to train the Tongue Master neural network.",
   code:"How to label you (name or code, optional)", tips:"Best: face lit from the front (a window or a lamp), phone at arm's length at face level, portrait.",
   start:"START", faceHint:"Keep your face in frame, mouth in the center. When the prompt changes, just do what it says.", stop:"Finish early",
-  thanks:"Thank you! One last step — send it", share:"SEND TO IVAN", download:"Download archive", again:"Record again (different light)",
+  thanks:"Thank you! One last step — send it", share:"SEND", download:"Download archive", again:"Record again (different light)",
   doneHint:"If “Send” doesn't offer messengers — tap “Download archive” and forward the file from Files any way you like.",
   loading:"Loading face detection…", noface:"Can't see a face — move closer to the light", frames:"frames", summary:"{n} frames, {s} s · {kb} KB",
   camErr:"Camera unavailable. Open the link in Safari (iPhone) or Chrome (Android) and allow the camera.",
@@ -138,6 +138,30 @@ const PROMPT_SEC = 7;
 let landmarker, stream, raf, rec = null, zipBlob = null;
 const v = $('v'), ov = $('ov'), oc = ov.getContext('2d'), crop = $('crop'), cc = crop.getContext('2d');
 const MOUTH_L = 61, MOUTH_R = 291, UP_IN = 13, LO_IN = 14;
+// the dot to follow, per prompt: a function of the time in the prompt (s) → [x, y] in units of R (half the guide box),
+// relative to the mouth centre as seen on screen; null = no dot (mouth closed, free movement)
+const TAU = Math.PI * 2;
+const PATHS = [
+  null,                                                                       // 0 mouth closed
+  t => [0, 0.45],                                                             // 1 out, centre
+  t => [0.85 * Math.sin(TAU * t / 3.2), 0.35],                                // 2 left – right
+  t => [0, 0.15 + 0.7 * Math.sin(TAU * t / 3.2)],                             // 3 up – down
+  t => [0.7 * Math.cos(TAU * t / 3.6), 0.2 + 0.6 * Math.sin(TAU * t / 3.6)],   // 4 circle clockwise (on screen)
+  t => [0.7 * Math.cos(-TAU * t / 3.6), 0.2 + 0.6 * Math.sin(-TAU * t / 3.6)], // 5 counter-clockwise
+  t => [0, 0.45],                                                             // 6 wide and flat
+  t => [0, 0.55],                                                             // 7 narrow, pointed
+  t => [0.8 * Math.sin(TAU * t / 4), 0.2 + 0.45 * Math.sin(2 * TAU * t / 4)],  // 8 figure eight
+  t => [0, 0.1 + 1.0 * Math.sin(TAU * t / 3.6)],                              // 9 up to the nose, down to the chin
+  null,                                                                       // 10 free, fast
+  null,                                                                       // 11 smile, mouth closed
+  t => [0.65 * Math.cos(TAU * t / 6), 0.25 + 0.5 * Math.sin(TAU * t / 6)],     // 12 slowly
+];
+// the dot eases in at the start of a prompt so it never jumps
+function dotAt(pi, tp) {
+  const f = PATHS[pi]; if (!f) return null;
+  const p = f(tp), k = Math.min(1, tp / 0.6), e = k * k * (3 - 2 * k);
+  return [p[0] * e, 0.45 + (p[1] - 0.45) * e];
+}
 
 async function initVision(){
   if (landmarker) return;
@@ -170,7 +194,7 @@ function loop(){
   const now = performance.now(), t = (now - rec.t0) / 1000;
   const prompts = T[rec.lang].prompts, total = prompts.length * PROMPT_SEC;
   const pi = Math.min(prompts.length - 1, Math.floor(t / PROMPT_SEC));
-  if (pi !== rec.promptI) { rec.promptI = pi; $('prompt').textContent = prompts[pi]; $('cue').textContent = (pi === 0 || pi === 11) ? (rec.lang === 'ru' ? '😶 рот закрыт' : '😶 mouth closed') : (rec.lang === 'ru' ? '👅 ЯЗЫК НАРУЖУ!' : '👅 TONGUE OUT!'); if (navigator.vibrate) navigator.vibrate(30); }
+  if (pi !== rec.promptI) { rec.promptI = pi; $('prompt').textContent = prompts[pi]; $('cue').textContent = (pi === 0 || pi === 11) ? (rec.lang === 'ru' ? '😶 рот закрыт' : '😶 mouth closed') : (PATHS[pi] ? (rec.lang === 'ru' ? '👅 ВЕДИ ЯЗЫК ЗА ТОЧКОЙ' : '👅 FOLLOW THE DOT') : (rec.lang === 'ru' ? '👅 ЯЗЫК НАРУЖУ!' : '👅 TONGUE OUT!')); if (navigator.vibrate) navigator.vibrate(30); }
   $('bar').style.width = Math.min(100, t / total * 100) + '%';
   if (t >= total) { stop(); return; }
   if (now - rec.last < 50) return;   // ~20 fps detection
@@ -185,13 +209,30 @@ function loop(){
   const mw = Math.abs(lm[MOUTH_R].x - lm[MOUTH_L].x) * W * 2.6;
   // guide box (mirrored overlay like the video)
   oc.save(); oc.translate(W, 0); oc.scale(-1, 1);
-  oc.strokeStyle = '#f0b83a'; oc.lineWidth = 4; oc.strokeRect(mx - mw / 2, my - mw * 0.45, mw, mw); oc.restore();
+  oc.strokeStyle = 'rgba(240,184,58,.8)'; oc.lineWidth = 3; oc.strokeRect(mx - mw / 2, my - mw * 0.45, mw, mw); oc.restore();
+  // the dot to follow: drawn in screen space (the video is mirrored, so the mouth centre is at W - mx)
+  const tp = t - pi * PROMPT_SEC, R = mw / 2, cx = W - mx, cy = my;
+  const dot = dotAt(pi, tp);
+  if (dot) {
+    const f = PATHS[pi];
+    // the whole path, faint, so the shape is clear at a glance
+    oc.strokeStyle = 'rgba(255,255,255,.55)'; oc.lineWidth = 3; oc.setLineDash([6, 8]); oc.beginPath();
+    for (let k = 0; k <= 60; k++) { const q = f(k / 60 * 7.2); const x = cx + q[0] * R, y = cy + q[1] * R; k ? oc.lineTo(x, y) : oc.moveTo(x, y); }
+    oc.stroke(); oc.setLineDash([]);
+    // a short tail behind the dot shows the direction
+    for (let k = 6; k >= 1; k--) { const q = dotAt(pi, Math.max(0, tp - k * 0.06)); oc.fillStyle = `rgba(206,33,123,${0.08 * (7 - k)})`;
+      oc.beginPath(); oc.arc(cx + q[0] * R, cy + q[1] * R, R * 0.09 * (1 - k * 0.08), 0, TAU); oc.fill(); }
+    const x = cx + dot[0] * R, y = cy + dot[1] * R, r = Math.max(10, R * 0.11) * (1 + 0.12 * Math.sin(tp * 8));
+    oc.fillStyle = 'rgba(206,33,123,.25)'; oc.beginPath(); oc.arc(x, y, r * 2.1, 0, TAU); oc.fill();
+    oc.fillStyle = '#ce217b'; oc.strokeStyle = '#fff'; oc.lineWidth = 4; oc.beginPath(); oc.arc(x, y, r, 0, TAU); oc.fill(); oc.stroke();
+  }
   if (now - rec.lastShot >= 200 && rec.frames.length < 600) {   // 5 fps crops
     rec.lastShot = now;
     cc.drawImage(v, mx - mw / 2, my - mw * 0.45, mw, mw, 0, 0, 160, 160);
     const idx = rec.frames.length;
     const meta = { i: idx, t: Math.round(t * 1000), prompt: pi, box: [Math.round(mx - mw / 2), Math.round(my - mw * 0.45), Math.round(mw)], src: [W, H],
-      mouth: [MOUTH_L, MOUTH_R, UP_IN, LO_IN].map(k => [Math.round(lm[k].x * W), Math.round(lm[k].y * H)]) };
+      mouth: [MOUTH_L, MOUTH_R, UP_IN, LO_IN].map(k => [Math.round(lm[k].x * W), Math.round(lm[k].y * H)]),
+      dot: dot ? [Math.round(dot[0] * 100) / 100, Math.round(dot[1] * 100) / 100] : null };
     rec.frames.push(meta);
     crop.toBlob(b => { rec.blobs[idx] = b; }, 'image/jpeg', 0.9);
   }
@@ -206,7 +247,7 @@ async function finish(){
   let kb = 0;
   r.frames.forEach((m, i) => { const b = r.blobs[i]; if (b) { folder.file(`f${String(i).padStart(5, '0')}.jpg`, b); kb += b.size / 1024; } });
   folder.file('frames.jsonl', r.frames.map(m => JSON.stringify(m)).join('\n'));
-  folder.file('session.json', JSON.stringify({ code: r.code, lang: r.lang, ua: r.ua, prompts: T[r.lang].prompts, promptSec: PROMPT_SEC, crop: 160, fps: 5, date: new Date().toISOString() }));
+  folder.file('session.json', JSON.stringify({ v: 2, dotUnits: 'R = half the crop box, relative to the mouth centre, as seen on screen (mirrored)', code: r.code, lang: r.lang, ua: r.ua, prompts: T[r.lang].prompts, promptSec: PROMPT_SEC, crop: 160, fps: 5, date: new Date().toISOString() }));
   zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
   const s = Math.round((r.frames.at(-1)?.t || 0) / 1000);
   $('summary').textContent = T[r.lang].summary.replace('{n}', r.frames.length).replace('{s}', s).replace('{kb}', Math.round(kb));
