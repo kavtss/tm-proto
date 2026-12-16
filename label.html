@@ -44,7 +44,7 @@ $('file').onchange=async e=>{
   const seen=new Set(); frames=[];
   for(const l of (await z.file(fj).async('string')).split('\n')){ if(!l.trim()) continue; const m=JSON.parse(l); if(seen.has(m.i)) continue; seen.add(m.i); if(z.file(base+'f'+String(m.i).padStart(5,'0')+'.jpg')) frames.push(m); }
   for(const m of frames){ const b=await z.file(base+'f'+String(m.i).padStart(5,'0')+'.jpg').async('blob'); imgs[m.i]=await createImageBitmap(b); }
-  const saved=localStorage.getItem('tm-labels-'+session); if(saved){ labels=JSON.parse(saved); }
+  const saved=localStorage.getItem('tm-labels-'+session); labels=saved?JSON.parse(saved):{}; hints={};
   idx=0; show();
 };
 $('pre').onchange=async e=>{ const d=JSON.parse(await e.target.files[0].text()); for(const f of d.frames||[]){ if(f.session===session||!f.session) hints[f.i]={tip:f.tip,vis:f.vis}; } show(); };
