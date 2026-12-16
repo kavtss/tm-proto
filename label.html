@@ -28,7 +28,7 @@
   <div id="prompt" class="hint"></div>
   <p><span id="state" class="tag none">не размечен</span> <span id="count" class="hint"></span></p>
   <button class="btn" id="prev">← назад</button><button class="btn" id="next">вперёд →</button><br>
-  <button class="btn gold" id="none">Нет языка (N)</button><button class="btn" id="accept">Принять подсказку (Space)</button><button class="btn" id="undo">Отменить (Z)</button><br>
+  <button class="btn gold" id="none">Нет языка (N)</button><button class="btn" id="accept">Принять подсказку (Space)</button><button class="btn" id="undo">Отменить (Z)</button><button class="btn" id="reset">Начать заново</button><br>
   <button class="btn pink" id="save">Скачать разметку</button>
   <p class="hint">Жёлтый круг — подсказка модели (если загружен json). Зелёная точка — твоя метка. Разметка хранится в памяти страницы, не закрывай вкладку до скачивания; промежуточно можно скачивать сколько угодно раз.</p>
  </div>
@@ -59,6 +59,7 @@ function show(){
 function set(v){ const m=frames[idx]; labels[m.i]=v; localStorage.setItem('tm-labels-'+session,JSON.stringify(labels)); if(idx<frames.length-1) idx++; show(); }
 cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width*160, y=(e.clientY-r.top)/r.height*160; set({tip:[+x.toFixed(1),+y.toFixed(1)]}); });
 $('none').onclick=()=>set({tip:null}); $('accept').onclick=()=>{const h=hints[frames[idx].i]; set({tip:h&&h.tip?h.tip:null});};
+$('reset').onclick=()=>{ if(!confirm('Стереть всю разметку этого архива?')) return; labels={}; localStorage.removeItem('tm-labels-'+session); idx=0; show(); };
 $('undo').onclick=()=>{ delete labels[frames[idx].i]; localStorage.setItem('tm-labels-'+session,JSON.stringify(labels)); show(); };
 $('prev').onclick=()=>{ if(idx>0) idx--; show(); }; $('next').onclick=()=>{ if(idx<frames.length-1) idx++; show(); };
 document.addEventListener('keydown',e=>{ if(!frames.length) return; if(e.key==='ArrowLeft') $('prev').click(); else if(e.key==='ArrowRight') $('next').click(); else if(e.key.toLowerCase()==='n'||e.key==='т') $('none').click(); else if(e.key===' '){e.preventDefault(); $('accept').click();} else if(e.key.toLowerCase()==='z'||e.key==='я') $('undo').click(); });
