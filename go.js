@@ -13,7 +13,7 @@
     title = ru ? (n ? n + " бросает тебе вызов" : "Тебе бросили вызов") : (n ? n + " challenges you" : "You've been challenged");
     sub = ru ? "Счёт: " + s + ". Побьёшь его в Tongue Master?" : "Score: " + s + ". Can you beat it in Tongue Master?";
   } else if (kind === "duel") {
-    var d = (q.get("c") || "").toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g, "").slice(0, 5);
+    var d = (q.get("c") || "").toUpperCase().replace(/[^A-HJ-NP-Z]/g, "").slice(0, 5);
     app = "tonguemaster://duel?c=" + d;
     title = ru ? "Тебя вызвали на дуэль" : "You've been challenged to a duel";
     sub = (ru ? "Код: " : "Code: ") + "<b style='font-size:30px;letter-spacing:5px;color:#fff'>" + d + "</b><br><br>" + (ru ? "Открой игру: Аркада → Дуэль → введи код." : "In the game: Arcade → Duel → enter the code.");
